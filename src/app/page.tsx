@@ -1,5 +1,5 @@
-import { redirect } from 'next/navigation';
+import { JapaCounter } from '@/components/JapaCounter';
 
 export default function RootPage() {
-  redirect('/dashboard');
+  return <JapaCounter />;
 }

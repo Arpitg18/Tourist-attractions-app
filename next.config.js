@@ -6,10 +6,6 @@ const withPWA = require('next-pwa')({
   skipWaiting: true,
 });
 
-const nextConfig = {
-  images: {
-    domains: ['lh3.googleusercontent.com', 'drive.google.com'],
-  },
-};
+const nextConfig = {};
 
 module.exports = withPWA(nextConfig);
