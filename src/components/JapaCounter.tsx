@@ -1,8 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useCounter } from '@/hooks/useCounter';
 import type { MantraKey } from '@/lib/storage';
+
+function normalize(value: string) {
+  return value.trim().replace(/\s+/g, ' ').toLowerCase();
+}
 
 const MANTRAS: { key: MantraKey; label: string }[] = [
   { key: 'hare-krishna', label: 'Hare Krishna' },
@@ -28,17 +32,53 @@ function MantraCounter({
   const { count, history, increment, restart, lifetimeTotal } = useCounter(mantraKey);
   const [confirmingRestart, setConfirmingRestart] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+  const [inputValue, setInputValue] = useState('');
+  const [feedback, setFeedback] = useState<'idle' | 'success' | 'error'>('idle');
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (normalize(inputValue) === normalize(label)) {
+      increment();
+      setFeedback('success');
+    } else {
+      setFeedback('error');
+    }
+    setInputValue('');
+    window.setTimeout(() => setFeedback('idle'), 600);
+  };
 
   return (
-    <div className={`flex-col items-center gap-6 ${visible ? 'flex' : 'hidden'}`}>
-      <button
-        onClick={increment}
-        aria-label={`Count ${label}`}
-        className="flex h-64 w-64 flex-col items-center justify-center rounded-full border-8 border-amber-300 bg-gradient-to-b from-orange-500 to-red-700 text-white shadow-xl transition active:scale-95 active:brightness-110 select-none"
-      >
-        <span className="text-6xl font-bold tabular-nums">{count}</span>
-        <span className="mt-2 text-sm uppercase tracking-widest text-amber-100">tap to count</span>
-      </button>
+    <div className={`w-full max-w-sm flex-col items-center gap-6 ${visible ? 'flex' : 'hidden'}`}>
+      <div className="flex h-40 w-40 flex-col items-center justify-center rounded-full border-8 border-amber-300 bg-gradient-to-b from-orange-500 to-red-700 text-white shadow-xl">
+        <span className="text-5xl font-bold tabular-nums">{count}</span>
+      </div>
+
+      <form onSubmit={handleSubmit} className="flex w-full flex-col items-center gap-2">
+        <input
+          ref={inputRef}
+          type="text"
+          inputMode="text"
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="words"
+          spellCheck={false}
+          value={inputValue}
+          onChange={(e) => setInputValue(e.target.value)}
+          placeholder={`Type "${label}"`}
+          aria-label={`Type ${label}`}
+          className={`w-full rounded-xl border-2 bg-white px-4 py-3 text-center text-lg font-medium text-neutral-900 shadow-inner outline-none transition dark:bg-neutral-900 dark:text-neutral-100 ${
+            feedback === 'success'
+              ? 'border-green-500'
+              : feedback === 'error'
+                ? 'border-red-500'
+                : 'border-amber-200 focus:border-red-600 dark:border-neutral-700'
+          }`}
+        />
+        <p className="h-4 text-xs text-amber-800/70 dark:text-amber-200/60">
+          {feedback === 'error' ? `Type "${label}" exactly, then press Enter` : ' '}
+        </p>
+      </form>
 
       <p className="text-sm text-amber-900/80 dark:text-amber-200/80">
         Lifetime total: <span className="font-semibold">{lifetimeTotal}</span>
@@ -136,7 +176,7 @@ export function JapaCounter() {
     <main className="flex min-h-screen flex-col items-center bg-gradient-to-b from-amber-50 to-orange-100 px-4 py-10 dark:from-neutral-950 dark:to-neutral-900">
       <h1 className="mb-1 text-2xl font-bold text-red-900 dark:text-amber-100">Japa Counter</h1>
       <p className="mb-8 text-sm text-amber-800/70 dark:text-amber-200/60">
-        Chant through the day — count now, count later, it all adds up.
+        Type it through the day — a few now, a few later, it all adds up.
       </p>
 
       <div className="mb-8 flex rounded-full bg-white/70 p-1 shadow-inner dark:bg-black/30">
